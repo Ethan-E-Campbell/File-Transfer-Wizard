@@ -7,10 +7,12 @@ Monitor for files and encrypt / send them automatically
 """
 
 import streamlit as st
-from backend.filewatch_db import initiate_database as initiate_database
-conn = initiate_database()
-print(conn)
+from backend.filewatch_db import insert_file_watch_data as insert_file_watch_data
+from backend.filewatch_db import create_table as create_table
+
+
 st.write("Welcome to the file watch page!")
+create_table()
 
 st.write("Please provide the following information.")
 
@@ -20,3 +22,11 @@ if pgp_or_not == "Yes":
     pgp_key_selected = st.text_input("Please provide the PGP key you would like to use for encryption.")
 
 cron_expression = st.text_input("Please provide the cron expression for the file monitoring schedule.")
+
+if st.button("Add Schedule", key="add_schedule_submit"):
+    result = insert_file_watch_data(file_path, pgp_key_selected if pgp_or_not == "Yes" else None, cron_expression)
+    print("Insertion result: ", result)
+    if result == "insertion ok":
+        st.success("Your expected file watch data has been saved!")
+    else:
+        st.error("An error occurred during insertion of file watch data: " + str(result))
