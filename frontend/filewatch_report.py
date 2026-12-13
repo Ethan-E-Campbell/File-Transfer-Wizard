@@ -16,14 +16,18 @@ try:
 
 except Exception as e:
     if "no such table" in str(e):
-        st.error("No file watchers are configured. Please add a file watcher first.")
+        st.error("No file watchers are configured. "
+                 "Please add a file watcher first.")
     else:
         st.error(f"Error retrieving data from the database: {e}")
 if file_watch_data is not None:
     try:
         file_watch_dataframe = pd.DataFrame(
             file_watch_data,
-            columns=["unique_id", "file_watch_path", "pgp_key", "cron_expression"],
+            columns=["unique_id",
+                     "file_watch_path",
+                     "pgp_key",
+                     "cron_expression"],
         )
         st.dataframe(file_watch_dataframe, width="stretch", hide_index=True)
     except Exception as e:
