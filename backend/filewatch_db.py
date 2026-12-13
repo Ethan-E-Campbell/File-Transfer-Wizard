@@ -45,15 +45,9 @@ def insert_file_watch_data(file_path, pgp_key, cron_expression):
 
 
 def retrieve_file_watch_data():
-    try:
-        conn = sqlite3.connect(database_path)
-        cursor = conn.cursor()
-        cursor.execute('SELECT * FROM file_watch;')
-        data = cursor.fetchall()
-        conn.close()
-        return data
-    except sqlite3.OperationalError as e:
-        if "no such table" in str(e):
-            return "Table does not exist"
-        print("Error retrieving data from the database:", e)
-        return []
+    conn = sqlite3.connect(database_path)
+    cursor = conn.cursor()
+    cursor.execute('SELECT * FROM file_watch;')
+    data = cursor.fetchall()
+    conn.close()
+    return data

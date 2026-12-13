@@ -9,15 +9,25 @@ Description: Query SQLite database to deliver a report of configured
 import pandas as pd
 import streamlit as st
 from backend.filewatch_db import retrieve_file_watch_data
+file_watch_data = None
 
+try:
+    file_watch_data = retrieve_file_watch_data()
 
-file_watch_data = retrieve_file_watch_data()
-file_watch_dataframe = pd.DataFrame(
-    file_watch_data,
-    columns=["unique_id", "file_watch_path", "pgp_key", "cron_expression"],
-)
-
-st.dataframe(file_watch_dataframe, width="stretch", hide_index=True)
+except Exception as e:
+    if "no such table" in str(e):
+        st.error("No file watchers are configured. Please add a file watcher first.")
+    else:
+        st.error(f"Error retrieving data from the database: {e}")
+if file_watch_data is not None:
+    try:
+        file_watch_dataframe = pd.DataFrame(
+            file_watch_data,
+            columns=["unique_id", "file_watch_path", "pgp_key", "cron_expression"],
+        )
+        st.dataframe(file_watch_dataframe, width="stretch", hide_index=True)
+    except Exception as e:
+        st.error(f"Error displaying data in the dataframe: {e}")
 
 footer = st.container()
 footer.divider()
