@@ -1,6 +1,6 @@
 # File Transfer Wizard (FTW)
 
-[![Python application](https://github.com/Ethan-E-Campbell/File-Transfer-Wizard/actions/workflows/python-app.yml/badge.svg)](https://github.com/Ethan-E-Campbell/File-Transfer-Wizard/actions/workflows/python-app.yml)
+[![Tests and lint](https://github.com/Ethan-E-Campbell/File-Transfer-Wizard/actions/workflows/python-app.yml/badge.svg)](https://github.com/Ethan-E-Campbell/File-Transfer-Wizard/actions/workflows/python-app.yml)
 [![Python 3.11](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
