@@ -9,11 +9,12 @@ Monitor for files and encrypt / send them automatically
 import streamlit as st
 from datetime import datetime
 from croniter import croniter
-
-
 from backend.filewatch_db import insert_file_watch_data
 from backend.filewatch_db import create_table
 
+pgp_key_selected = None
+cron_expression = ""
+cron_is_valid = False
 
 st.write("Welcome to the file watch page!")
 create_table()
@@ -26,7 +27,6 @@ file_path = st.text_input(
 pgp_or_not = st.selectbox(
     "Would you like to use PGP encryption?", ["Yes", "No"], index=0
 )
-pgp_key_selected = None
 if pgp_or_not == "Yes":
     pgp_key_selected = st.text_input(
         "Please provide the PGP key you would like to use for encryption."
@@ -37,7 +37,6 @@ schedule_type = st.selectbox(
     ["Every minute", "Hourly", "Daily", "Weekly", "Monthly", "Custom"],
 )
 
-cron_expression = ""
 if schedule_type == "Every minute":
     cron_expression = "* * * * *"
 
@@ -85,7 +84,6 @@ cron_expression = cron_expression.strip()
 st.write("Generated cron expression")
 st.code(cron_expression)
 
-cron_is_valid = False
 if not cron_expression:
     st.error("A cron expression is required.")
 else:
