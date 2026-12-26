@@ -52,10 +52,12 @@ def create_ssh_key(request: CreateSSHKeyRequest) -> dict[str, str]:
     result = create_ssh_key_pair(request.key_name)
     return {"public_key_path": result}
 
+
 @app.post("/v1/decrypt_file")
 def decrypt_file(request: DecryptFileRequest) -> dict[str, str]:
     result, decrypted_file_path = decrypt_encrypted_file(request.file_data, request.fingerprint, request.output_file_name_with_ext, request.output_path)
     return {"Result": result, "Decrypted File Path": decrypted_file_path}
+
 
 @app.post("/v1/encrypt_file")
 def encrypt_file(request: EncryptFileRequest) -> dict[str, str]:
