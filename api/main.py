@@ -12,10 +12,17 @@ class CreatePGPKeyRequest(BaseModel):
     name_real: str
 
 
+class CreateSSHKeyRequest(BaseModel):
+    key_name: str
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
+@app.get("/v1/keys")
+def list_keys() -> list[str]:
+    return key_options_default()
 
 @app.post("/v1/create_pgp_key_pair")
 def create_pgp_key(request: CreatePGPKeyRequest) -> dict[str, str]:
@@ -24,13 +31,9 @@ def create_pgp_key(request: CreatePGPKeyRequest) -> dict[str, str]:
 
 
 @app.post("/v1/create_ssh_key_pair")
-def create_ssh_key() -> dict[str, str]:
-    return create_ssh_key_pair()
-
-
-@app.get("/v1/keys")
-def list_keys() -> list[str]:
-    return key_options_default()
+def create_ssh_key(request: CreateSSHKeyRequest) -> dict[str, str]:
+    result = create_ssh_key_pair(request.key_name)
+    return {"public_key_path": result}
 
 # @app.get("/v1/keys")
 # def list_keys() -> list[str]:
