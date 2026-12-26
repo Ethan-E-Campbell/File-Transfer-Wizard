@@ -53,11 +53,11 @@ def create_ssh_key(request: CreateSSHKeyRequest) -> dict[str, str]:
     return {"public_key_path": result}
 
 @app.post("/v1/decrypt_file")
-def decrypt_file(request: DecryptFileRequest) -> list[str]:
+def decrypt_file(request: DecryptFileRequest) -> dict[str, str]:
     result, decrypted_file_path = decrypt_encrypted_file(request.file_data, request.fingerprint, request.output_file_name_with_ext, request.output_path)
-    return result, decrypted_file_path
+    return {"Result": result, "Decrypted File Path": decrypted_file_path}
 
 @app.post("/v1/encrypt_file")
-def encrypt_file(request: EncryptFileRequest) -> list[str]:
+def encrypt_file(request: EncryptFileRequest) -> dict[str, str]:
     result, encrypted_file_path = encrypt_file_with_key(request.key_id, request.file_byte_data, request.file_name, request.output_file_name_with_ext, request.output_path)
-    return result, encrypted_file_path
+    return {"Result": result, "Encrypted File Path": encrypted_file_path}
