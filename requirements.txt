@@ -2,3 +2,4 @@ croniter
 fastapi
 uvicorn
 requests
+streamlit

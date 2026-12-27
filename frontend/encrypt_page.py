@@ -5,11 +5,12 @@ Date: 28-Mar-2026
 Description: Frontend page for file encryption.
 """
 
+import requests
 import streamlit as st
 from backend.encrypt import encrypt_file as encrypt_file
 from backend.encrypt import key_options_default as key_options
 
-
+api_base_url = "http://localhost:8000/v1"
 @st.cache_data
 def list_keys_helper():
     return key_options()
@@ -57,6 +58,8 @@ def main():
                                          and file_path is None):
             st.error("Please select a file input method before submitting.")
             return
+        try:
+            
         result, output_file_path = encrypt_file(key_id,
                                                 file_path if
                                                 upload_or_path ==
