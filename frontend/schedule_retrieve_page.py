@@ -3,7 +3,7 @@ Codeunit: schedule_retrieve_page.py
 Author: Ethan Campbell
 Date: 28-Mar-2026
 Description: Frontend page.
-Monitor for files and retrieve them automatically
+look for files on schedule and retrieve them automatically
 """
 
 import streamlit as st
