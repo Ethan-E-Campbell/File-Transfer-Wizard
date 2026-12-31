@@ -8,7 +8,7 @@ Description: Query SQLite database to deliver a report of configured
 
 import pandas as pd
 import streamlit as st
-from backend.filewatch_db import retrieve_file_watch_data
+from backend.db import retrieve_file_watch_data
 file_watch_data = None
 
 try:

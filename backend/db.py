@@ -1,8 +1,8 @@
 """
-Codeunit: sqlite_db.py
+Codeunit: db.py
 Author: Ethan Campbell
 Date: 28-Mar-2026
-Description: Database operations for file watching.
+Description: SQLite database for any scheduled file watch, file send, or file retrieve tasks.
 """
 import os
 import sqlite3

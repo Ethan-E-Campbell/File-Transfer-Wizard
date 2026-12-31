@@ -9,8 +9,8 @@ Monitor for files and encrypt / send them automatically
 import streamlit as st
 from datetime import datetime
 from croniter import croniter
-from backend.filewatch_db import insert_file_watch_data
-from backend.filewatch_db import create_table
+from backend.db import insert_file_watch_data
+from backend.db import create_table
 
 pgp_key_selected = None
 cron_expression = ""
