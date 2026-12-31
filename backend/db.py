@@ -61,10 +61,34 @@ def insert_file_watch_data(file_path, pgp_key):
         return "insertion failed"
 
 
+def insert_schedule_retrieve_data(file_path, pgp_key, cron_expression, external_endpoint):
+    conn = sqlite3.connect(database_path)
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO schedule_retrieve (file_path, pgp_key, cron_expression, external_endpoint)
+        VALUES (?, ?, ?, ?);
+    ''', (file_path, pgp_key, cron_expression, external_endpoint))
+    conn.commit()
+    conn.close()
+    if cursor.rowcount > 0:
+        return "insertion ok"
+    else:
+        return "insertion failed"
+
+
 def retrieve_file_watch_data():
     conn = sqlite3.connect(database_path)
     cursor = conn.cursor()
     cursor.execute('SELECT * FROM file_watch;')
+    data = cursor.fetchall()
+    conn.close()
+    return data
+
+
+def retrieve_schedule_retrieve_data():
+    conn = sqlite3.connect(database_path)
+    cursor = conn.cursor()
+    cursor.execute('SELECT * FROM schedule_retrieve;')
     data = cursor.fetchall()
     conn.close()
     return data

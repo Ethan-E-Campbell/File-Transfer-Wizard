@@ -9,12 +9,13 @@ Monitor for files and encrypt / send them automatically
 import streamlit as st
 from datetime import datetime
 from croniter import croniter
-from backend.db import insert_file_watch_data
+from backend.db import insert_schedule_retrieve_data
 from backend.db import create_table
 
 pgp_key_selected = None
 cron_expression = ""
 cron_is_valid = False
+external_endpoint = ""
 
 st.write("Welcome to the schedule retrieve page!")
 create_table()
@@ -31,6 +32,10 @@ if pgp_or_not == "Yes":
     pgp_key_selected = st.text_input(
         "Please provide the PGP key you would like to use for encryption."
     )
+
+external_endpoint = st.text_input(
+    "Please provide the external endpoint you would like to send the files to."
+)
 
 schedule_type = st.selectbox(
     "Schedule type",
@@ -107,6 +112,9 @@ if st.button("Add Schedule", key="add_schedule_submit"):
     if not file_path or not file_path.strip():
         missing_selections.append("file path")
 
+    if not external_endpoint or not external_endpoint.strip():
+        missing_selections.append("external endpoint")
+
     if pgp_or_not == "Yes" and (
         not pgp_key_selected or not pgp_key_selected.strip()
     ):
@@ -124,16 +132,17 @@ if st.button("Add Schedule", key="add_schedule_submit"):
     elif not cron_is_valid:
         st.error("Please correct the cron expression before saving.")
     else:
-        result = insert_file_watch_data(
+        result = insert_schedule_retrieve_data(
             file_path.strip(),
             pgp_key_selected.strip() if pgp_key_selected else None,
             cron_expression,
+            external_endpoint.strip()
         )
 
         if result == "insertion ok":
-            st.success("Your expected file watch data has been saved!")
+            st.success("Your expected file retrieve schedule has been saved!")
         else:
             st.error(
-                "An error occurred during insertion of file watch data: "
+                "An error occurred during insertion of file retrieve schedule: "
                 + str(result)
             )
