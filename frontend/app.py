@@ -34,26 +34,26 @@ send_page = st.Page(page_path("send_page.py"),
 create_keys_page = st.Page(page_path("create_keys_page.py"),
                            title="Create PGP or SSH key pair", icon="🗝️")
 schedule_send_page = st.Page(page_path("schedule_send_page.py"),
-                        title="Schedule a transfer", icon="📅")
+                        title="Schedule an outbound send transfer", icon="📅")
 filewatch_page = st.Page(page_path("filewatch_page.py"),
-                         title="Watch for files", icon="👀")
+                         title="Watch for Files and Send", icon="👀")
 import_keys = st.Page(page_path("import_keys.py"),
                       title="Import PGP keys", icon="📥")
 schedule_send_report = st.Page(page_path("schedule_send_report.py"),
-                               title="View Scheduled Transfers", icon="📋")
+                               title="View Scheduled Outbound Send Transfers", icon="📋")
 filewatch_report = st.Page(page_path("filewatch_report.py"),
-                           title="View Filewatch Reports", icon="📋")
-pg = st.navigation([
-    home,
-    create_keys_page,
-    encrypt_page,
-    decrypt_page,
-    send_page,
-    schedule_send_page,
-    schedule_send_report,
-    filewatch_page,
-    filewatch_report,
-    import_keys
-])
+                           title="View File Watch Reports", icon="📋")
+schedule_retrieve_report = st.Page(page_path("schedule_retrieve_report.py"),
+                                   title="View Scheduled Inbound Retrieve Transfers", icon="📋")
+schedule_retrieve_page = st.Page(page_path("schedule_retrieve_page.py"),
+                        title="Schedule an inbound retrieve transfer", icon="📅")
+pg = st.navigation({
+    "Home": [home],
+    "Adhoc File operations": [encrypt_page, decrypt_page, send_page],
+    "Keys": [create_keys_page, import_keys],
+    "Schedule outbound transfers": [schedule_send_page, schedule_send_report],
+    "Schedule inbound transfers": [schedule_retrieve_page, schedule_retrieve_report],
+    "File watching": [filewatch_page, filewatch_report],
+})
 
 pg.run()
