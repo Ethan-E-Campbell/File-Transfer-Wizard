@@ -1,9 +1,9 @@
 """
-Codeunit: filewatch_page.py
+Codeunit: schedule_retrieve_page.py
 Author: Ethan Campbell
 Date: 28-Mar-2026
 Description: Frontend page.
-Monitor for files and encrypt / send them automatically
+Monitor for files and retrieve them automatically
 """
 
 import streamlit as st
@@ -34,7 +34,7 @@ if pgp_or_not == "Yes":
     )
 
 external_endpoint = st.text_input(
-    "Please provide the external endpoint you would like to send the files to."
+    "Please provide the external endpoint you would like to retrieve files from."
 )
 
 schedule_type = st.selectbox(

@@ -27,7 +27,9 @@ if file_watch_data is not None:
             columns=["unique_id",
                      "file_watch_path",
                      "pgp_key",
-                     "cron_expression"],
+                     "cron_expression",
+                     "external_endpoint",
+                     "enabled"],
         )
         st.dataframe(file_watch_dataframe, width="stretch", hide_index=True)
     except Exception as e:

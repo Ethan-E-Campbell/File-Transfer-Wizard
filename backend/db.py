@@ -58,7 +58,7 @@ def create_table():
             next_run_time TIMESTAMP,
             file_path TEXT NOT NULL,
             pgp_key TEXT,
-            external_endpoint TEXT,
+            external_endpoint TEXT
         );
     ''')
     conn.commit()
@@ -95,13 +95,13 @@ def insert_schedule_retrieve_data(file_path, pgp_key, cron_expression, external_
         return "insertion failed"
 
 
-def insert_schedule_send_data(file_path, pgp_key, cron_expression):
+def insert_schedule_send_data(file_path, pgp_key, cron_expression, external_endpoint):
     conn = sqlite3.connect(database_path)
     cursor = conn.cursor()
     cursor.execute('''
-        INSERT INTO schedule_send (file_path, pgp_key, cron_expression)
-        VALUES (?, ?, ?);
-    ''', (file_path, pgp_key, cron_expression))
+        INSERT INTO schedule_send (file_path, pgp_key, cron_expression, external_endpoint)
+        VALUES (?, ?, ?, ?);
+    ''', (file_path, pgp_key, cron_expression, external_endpoint))
     conn.commit()
     conn.close()
     if cursor.rowcount > 0:

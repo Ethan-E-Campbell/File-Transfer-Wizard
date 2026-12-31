@@ -1,5 +1,5 @@
 """
-Codeunit: filewatch_page.py
+Codeunit: schedule_send_page.py
 Author: Ethan Campbell
 Date: 28-Mar-2026
 Description: Frontend page.
@@ -15,6 +15,7 @@ from backend.db import create_table
 pgp_key_selected = None
 cron_expression = ""
 cron_is_valid = False
+external_endpoint = ""
 
 st.write("Welcome to the schedule send page!")
 create_table()
@@ -31,6 +32,10 @@ if pgp_or_not == "Yes":
     pgp_key_selected = st.text_input(
         "Please provide the PGP key you would like to use for encryption."
     )
+
+external_endpoint = st.text_input(
+    "Please provide the external endpoint you would like to send files to."
+)
 
 schedule_type = st.selectbox(
     "Schedule type",
@@ -112,6 +117,9 @@ if st.button("Add Schedule", key="add_schedule_submit"):
     ):
         missing_selections.append("PGP key")
 
+    if not external_endpoint or not external_endpoint.strip():
+        missing_selections.append("external endpoint")
+
     if not cron_expression:
         missing_selections.append("cron expression")
 
@@ -128,6 +136,7 @@ if st.button("Add Schedule", key="add_schedule_submit"):
             file_path.strip(),
             pgp_key_selected.strip() if pgp_key_selected else None,
             cron_expression,
+            external_endpoint,
         )
 
         if result == "insertion ok":
