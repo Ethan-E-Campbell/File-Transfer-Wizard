@@ -4,11 +4,11 @@ Author: Ethan Campbell
 Date: 28-Mar-2026
 Description: Frontend page for creating PGP and SSH key pairs.
 """
-
+import requests
 import streamlit as st
-from backend.create_keys import create_pgp_key_pair as cpgpkp
-from backend.create_keys import create_ssh_key_pair as csshkp
 
+
+api_base_url = "http://localhost:8000/v1"
 st.write("welcome to the key creation page.")
 pgp_or_ssh = st.selectbox("Are you creating a PGP or SSH key pair?",
                           ["PGP", "SSH"])
@@ -32,21 +32,39 @@ if pgp_or_ssh == "PGP":
         if not name_email.strip():
             st.error("Please enter a Name-Email before submitting.")
         else:
-            fingerprint = cpgpkp(key_type,
-                                 key_length,
-                                 name_email,
-                                 name_real)
-            st.write("Your PGP key pair has been created successfully!")
+            try:
+                response = requests.post(f"{api_base_url}/create_pgp_key_pair", json={
+                    "key_type": key_type,
+                    "key_length": key_length,
+                    "name_email": name_email,
+                    "name_real": name_real
+                })
+            except requests.RequestException as e:
+                st.error(f"Error occurred while creating PGP key pair: {e}")
+            else:
+                if response.status_code == 200:
+                    st.write(response.json())
+                    st.write("Your PGP key pair has been created successfully!")
+                else:
+                    st.error("Failed to create PGP key pair.")
 
 if pgp_or_ssh == "SSH":
 
     st.write("You have selected to create a SSH key pair.")
     ssh_key_name = st.text_input("What do you wish for the SSH " +
-                               "Key Pair file names to be?")
+                                "Key Pair file names to be?")
 
     if st.button("Submit", key="ssh_key_submit"):
-        csshkp(ssh_key_name)
-        st.write("Your SSH key pair has been created successfully!")
+        try:
+            response = requests.post(f"{api_base_url}/create_ssh_key_pair", json={"key_name": ssh_key_name})
+        except requests.RequestException as e:
+            st.error(f"Error occurred while creating SSH key pair: {e}")
+        else:
+            if response.status_code == 200:
+                st.write(response.json())
+                st.write("Your SSH key pair has been created successfully!")
+            else:
+                st.error("Failed to create SSH key pair.")
 
 footer = st.container()
 footer.divider()

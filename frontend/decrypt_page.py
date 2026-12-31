@@ -5,14 +5,17 @@ Date: 28-Mar-2026
 Description: Frontend page for decrypting PGP encrypted files.
 """
 
+import requests
 import streamlit as st
-from backend.decrypt import decrypt_file as decrypt_file
-from backend.decrypt import key_options_default as key_options
+
+api_base_url = "http://localhost:8000/v1"
 
 
-@st.cache_data
-def list_keys_helper():
-    return key_options()
+@st.cache_data(ttl=30)
+def list_keys_helper() -> list[str]:
+    response = requests.get(f"{api_base_url}/keys", timeout=5)
+    response.raise_for_status()
+    return response.json()
 
 
 st.title("Welcome to the decrypt page.")
@@ -29,8 +32,17 @@ elif upload_or_path == "Upload a file":
         file_name = uploaded_file.name
 
 
-selection = st.selectbox("What key would you like to use for decryption?",
-                         list_keys_helper())
+try:
+    keys = list_keys_helper()
+except requests.RequestException as error:
+    st.error(f"Could not load keys from the API: {error}")
+    st.stop()
+
+if not keys:
+    st.info("No keys are available.")
+    st.stop()
+
+selection = st.selectbox("What key would you like to use for decryption?", keys)
 key_id = selection.split("(")[-1].strip(")")
 
 output_file_name_with_ext = st.text_input("Please give a name for the " +
@@ -41,19 +53,29 @@ output_path = st.text_input("Please enter file path where you want " +
                             "in an output folder.")
 
 if st.button("Decrypt file", key="file_decrypt_submit"):
-    result, output_file_path = decrypt_file(file_path if upload_or_path ==
-                                            "Enter a file path" else
-                                            bytes_data,
-                                            key_id,
-                                            output_file_name_with_ext,
-                                            output_path)
-    print("Decryption result: ", result)
-    if result == "decryption ok":
+    try:
+        response = requests.post(f"{api_base_url}/decrypt_file", json={
+            "file_data": file_path if upload_or_path ==
+            "Enter a file path" else bytes_data,
+            "key_id": key_id,
+            "output_file_name_with_ext": output_file_name_with_ext,
+            "output_path": output_path
+        })
+    except requests.RequestException as e:
+        st.error(f"Error occurred while decrypting file: {e}")
+    else:
+        if response.status_code == 200:
+            st.write(response.json())
+            st.write("Your file has been decrypted successfully!")
+        else:
+            st.error("Failed to decrypt file.")
+
+    if response.json().get("status") == "decryption ok":
         st.success("Your file has been decrypted successfully! " +
                    "Here is the full file path:"
-                   + output_file_path)
+                   + response.json().get("output_file_path"))
     else:
-        st.error("An error occurred during decryption: " + str(result))
+        st.error("An error occurred during decryption: " + str(response.json().get("error")))
 
 
 footer = st.container()

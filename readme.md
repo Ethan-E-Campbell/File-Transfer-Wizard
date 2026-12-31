@@ -14,6 +14,14 @@ For now, clone and run the code with this command:
 ```bash
 python3 -m streamlit run frontend/app.py
 ```
+
+To run the API:
+```bash
+python -m uvicorn api.main:app --reload
+```
+
+The health endpoint is available at `http://127.0.0.1:8000/health`.
+
 ## Dependencies
 Here is a list of dependencies that the system uses:
 streamlit

@@ -54,3 +54,4 @@ def create_ssh_key_pair(ssh_key_name):
     with open(ssh_key_name + ".pub", "w") as f:
         f.write(f"{key.get_name()} {key.get_base64()}"
                 )
+    return ssh_key_name + ".pub"

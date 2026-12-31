@@ -5,14 +5,19 @@ Date: 28-Mar-2026
 Description: Frontend page for file encryption.
 """
 
+import requests
 import streamlit as st
-from backend.encrypt import encrypt_file as encrypt_file
-from backend.encrypt import key_options_default as key_options
+# from backend.encrypt import encrypt_file as encrypt_file
+# from backend.encrypt import key_options_default as key_options
+
+api_base_url = "http://localhost:8000/v1"
 
 
-@st.cache_data
-def list_keys_helper():
-    return key_options()
+@st.cache_data(ttl=30)
+def list_keys_helper() -> list[str]:
+    response = requests.get(f"{api_base_url}/keys", timeout=5)
+    response.raise_for_status()
+    return response.json()
 
 
 def main():
@@ -26,8 +31,18 @@ def main():
     st.title("Welcome to the encrypt page.")
     st.write("Please answer these questions to encrypt your file.")
     # ask what key to use
+    try:
+        keys = list_keys_helper()
+    except requests.RequestException as error:
+        st.error(f"Could not load keys from the API: {error}")
+        st.stop()
+
+    if not keys:
+        st.info("No keys are available.")
+        st.stop()
+
     selection = st.selectbox("What key would you like to use for decryption?",
-                             list_keys_helper())
+                             keys)
     key_id = selection.split("(")[-1].strip(")")
     # print("Key ID: ", key_id)
     # ask for file path or uploaded file
@@ -57,19 +72,27 @@ def main():
                                          and file_path is None):
             st.error("Please select a file input method before submitting.")
             return
-        result, output_file_path = encrypt_file(key_id,
-                                                file_path if
-                                                upload_or_path ==
-                                                "Enter a file path"
-                                                else bytes_data,
-                                                file_name,
-                                                output_file_name_with_ext,
-                                                output_path)
-        if result == "encryption ok":
-            st.success("Your file has been encrypted successfully! " +
-                       "Here is the full file path:" + output_file_path)
+        try:
+            response = requests.post(f"{api_base_url}/encrypt_file", json={
+                "file_data": file_path if upload_or_path == "Enter a file path" else bytes_data,
+                "key_id": key_id,
+                "file_name": file_name,
+                "output_file_name_with_ext": output_file_name_with_ext,
+                "output_path": output_path
+            })
+        except requests.RequestException as e:
+            st.error(f"Error occurred while encrypting file: {e}")
         else:
-            st.error("An error occurred during encryption: " + str(result))
+            if response.status_code == 200:
+                st.write(response.json())
+                st.write("Your file has been encrypted successfully!")
+            else:
+                st.error("Failed to encrypt file.")
+            if response.json().get("status") == "encryption ok":
+                st.success("Your file has been encrypted successfully! " +
+                        "Here is the full file path:" + response.json().get("output_file_path"))
+            else:
+                st.error("An error occurred during encryption: " + str(response.json().get("error")))
 
     footer = st.container()
     footer.divider()
