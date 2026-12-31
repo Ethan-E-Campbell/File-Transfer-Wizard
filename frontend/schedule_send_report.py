@@ -8,11 +8,11 @@ Description: Query SQLite database to deliver a report of configured
 
 import pandas as pd
 import streamlit as st
-from backend.db import retrieve_file_watch_data
+from backend.db import retrieve_schedule_send_data
 file_watch_data = None
 
 try:
-    file_watch_data = retrieve_file_watch_data()
+    file_watch_data = retrieve_schedule_send_data()
 
 except Exception as e:
     if "no such table" in str(e):

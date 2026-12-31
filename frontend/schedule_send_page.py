@@ -3,13 +3,13 @@ Codeunit: filewatch_page.py
 Author: Ethan Campbell
 Date: 28-Mar-2026
 Description: Frontend page.
-Set a schedule to monitor for files and encrypt / send them automatically
+Set a schedule to look for files and encrypt / send them automatically
 """
 
 import streamlit as st
 from datetime import datetime
 from croniter import croniter
-from backend.db import insert_file_watch_data
+from backend.db import insert_schedule_send_data
 from backend.db import create_table
 
 pgp_key_selected = None
@@ -124,16 +124,16 @@ if st.button("Add Schedule", key="add_schedule_submit"):
     elif not cron_is_valid:
         st.error("Please correct the cron expression before saving.")
     else:
-        result = insert_file_watch_data(
+        result = insert_schedule_send_data(
             file_path.strip(),
             pgp_key_selected.strip() if pgp_key_selected else None,
             cron_expression,
         )
 
         if result == "insertion ok":
-            st.success("Your expected file watch data has been saved!")
+            st.success("Your expected file send schedule has been saved!")
         else:
             st.error(
-                "An error occurred during insertion of file watch data: "
+                "An error occurred during insertion of file send schedule: "
                 + str(result)
             )
