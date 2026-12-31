@@ -21,7 +21,10 @@ def create_table():
         CREATE TABLE IF NOT EXISTS file_watch (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             file_path TEXT NOT NULL,
-            pgp_key TEXT
+            pgp_key TEXT,
+            cron_expression TEXT,
+            external_endpoint TEXT,
+            enabled DEFAULT TRUE
         );
     ''')
     conn.commit()
@@ -30,7 +33,9 @@ def create_table():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             file_path TEXT NOT NULL,
             pgp_key TEXT,
-            cron_expression TEXT NOT NULL
+            cron_expression TEXT NOT NULL,
+            external_endpoint TEXT,
+            enabled DEFAULT TRUE
         );
     ''')
     conn.commit()
@@ -39,7 +44,21 @@ def create_table():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             file_path TEXT NOT NULL,
             pgp_key TEXT,
-            cron_expression TEXT NOT NULL
+            cron_expression TEXT NOT NULL,
+            external_endpoint TEXT,
+            enabled DEFAULT TRUE
+        );
+    ''')
+    conn.commit()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS schedule_run_report (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            run_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            result TEXT NOT NULL,
+            next_run_time TIMESTAMP,
+            file_path TEXT NOT NULL,
+            pgp_key TEXT,
+            external_endpoint TEXT,
         );
     ''')
     conn.commit()
