@@ -1,9 +1,9 @@
 """
-Codeunit: file_watch_report.py
+Codeunit: schedule_retrieve_report.py
 Author: Ethan Campbell
 Date: 28-Mar-2026
 Description: Query SQLite database to deliver a report of configured
-             file retrieve schedules.
+             schedule retrieve entries.
 """
 
 import pandas as pd
