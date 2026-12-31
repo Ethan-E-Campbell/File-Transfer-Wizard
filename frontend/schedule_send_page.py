@@ -3,7 +3,7 @@ Codeunit: filewatch_page.py
 Author: Ethan Campbell
 Date: 28-Mar-2026
 Description: Frontend page.
-Monitor for files and encrypt / send them automatically
+Set a schedule to monitor for files and encrypt / send them automatically
 """
 
 import streamlit as st
@@ -16,7 +16,7 @@ pgp_key_selected = None
 cron_expression = ""
 cron_is_valid = False
 
-st.write("Welcome to the file watch page!")
+st.write("Welcome to the schedule send page!")
 create_table()
 
 st.write("Please provide the following information.")

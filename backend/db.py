@@ -21,6 +21,23 @@ def create_table():
         CREATE TABLE IF NOT EXISTS file_watch (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             file_path TEXT NOT NULL,
+            pgp_key TEXT
+        );
+    ''')
+    conn.commit()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS schedule_send (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            file_path TEXT NOT NULL,
+            pgp_key TEXT,
+            cron_expression TEXT NOT NULL
+        );
+    ''')
+    conn.commit()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS schedule_retrieve (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            file_path TEXT NOT NULL,
             pgp_key TEXT,
             cron_expression TEXT NOT NULL
         );
@@ -29,13 +46,13 @@ def create_table():
     conn.close()
 
 
-def insert_file_watch_data(file_path, pgp_key, cron_expression):
+def insert_file_watch_data(file_path, pgp_key):
     conn = sqlite3.connect(database_path)
     cursor = conn.cursor()
     cursor.execute('''
-        INSERT INTO file_watch (file_path, pgp_key, cron_expression)
-        VALUES (?, ?, ?);
-    ''', (file_path, pgp_key, cron_expression))
+        INSERT INTO file_watch (file_path, pgp_key)
+        VALUES (?, ?);
+    ''', (file_path, pgp_key))
     conn.commit()
     conn.close()
     if cursor.rowcount > 0:

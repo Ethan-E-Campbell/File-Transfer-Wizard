@@ -2,8 +2,7 @@
 Codeunit: file_watch_report.py
 Author: Ethan Campbell
 Date: 28-Mar-2026
-Description: Query SQLite database to deliver a report of configured
-             file watchers.
+Description: Query SQLite database to deliver a report of file watchers.
 """
 
 import pandas as pd
@@ -26,8 +25,7 @@ if file_watch_data is not None:
             file_watch_data,
             columns=["unique_id",
                      "file_watch_path",
-                     "pgp_key",
-                     "cron_expression"],
+                     "pgp_key"],
         )
         st.dataframe(file_watch_dataframe, width="stretch", hide_index=True)
     except Exception as e:
